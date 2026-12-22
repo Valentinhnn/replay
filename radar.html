@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4a33"><title>Radar de poche</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="radar">
+<header><a href="./" class="marque">Replay</a><nav><a href="./">Tir au foot</a><a href="./radar.html" aria-current="page">Radar</a><a href="./lucarne.html">Lucarne</a></nav></header>
+<main>
+  <section id="accueil">
+    <svg class="route" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M-500 620 500 395H700L1700 620Z" fill="#082a1e"/><path d="M-500 620 500 395M1700 620 700 395" stroke="#f5f8f0" stroke-width="6" opacity=".8"/><path d="M-400 395H1600" stroke="#f5f8f0" stroke-width="3" opacity=".45"/></svg>
+    <div class="texte"><h1>À quelle vitesse ça va ?</h1><p>Filme une voiture, un ballon, un skate ou un chien qui court. Sa vitesse s'affiche dessus.</p></div>
+    <label class="point panneau" id="depot"><input type="file" id="fichier" accept="video/*,.mov,.mkv"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#f5f8f0"/><circle cx="50" cy="50" r="40" fill="none" stroke="#e0342c" stroke-width="12"/><text x="50" y="66" text-anchor="middle" font-size="46">?</text></svg><span>Choisir la vidéo</span></label>
+    <ul class="conseils"><li><b>Filme de côté</b> L'objet doit traverser l'image, pas venir vers toi.</li><li><b>Pose le téléphone</b> Un léger mouvement est corrigé, un grand non.</li><li><b>Garde un repère</b> Il faut une longueur connue, à la même distance que l'objet.</li></ul>
+    <p class="prive">La vidéo reste sur ton appareil. C'est une estimation, pas un radar homologué.</p>
+  </section>
+
+  <section id="reglage" hidden>
+    <div class="ecran"><video id="lecteur" playsinline muted loop></video></div>
+    <form><h1>Garde le passage</h1><p>Choisis le moment où l'objet traverse l'image, 10 secondes au plus.</p>
+      <div class="champ"><label for="debut">Début</label><input type="range" id="debut" min="0" step="0.01"><output for="debut"></output></div>
+      <div class="champ"><label for="fin">Fin</label><input type="range" id="fin" min="0" step="0.01"><output for="fin"></output></div>
+      <div class="deux"><label>Vitesse de la vidéo<select id="ralenti"><option value="1">Normale</option><option value="2">Ralentie 2 fois</option><option value="4">Ralentie 4 fois</option><option value="8">Ralentie 8 fois</option></select></label></div>
+      <button type="submit" class="principal">Continuer</button><button type="button" class="secondaire" data-retour>Changer de vidéo</button></form>
+  </section>
+
+  <section id="reperes" hidden>
+    <div class="cadre"><canvas id="image"></canvas><div class="lecture"><button type="button" data-pas="-1" aria-label="Image précédente">−</button><input type="range" id="position" min="0" step="1" aria-label="Image"><button type="button" data-pas="1" aria-label="Image suivante">+</button></div></div>
+    <form><h1 id="consigne"></h1><p id="aide"></p>
+      <div id="choix-objet"><div class="suggestions" id="suggestions"></div></div>
+      <div id="choix-longueur" hidden>
+        <label>Ce que tu as tracé<select id="modele"><option value="0.22">Ballon de foot, 22 cm</option><option value="0.24">Ballon de basket, 24 cm</option><option value="0.067">Balle de tennis, 6,7 cm</option><option value="0.8">Skate, 80 cm</option><option value="1.75">Vélo, 1,75 m</option><option value="4.05">Petite voiture, 4,05 m</option><option value="4.4">Voiture moyenne, 4,40 m</option><option value="4.7">Grande voiture ou SUV, 4,70 m</option><option value="">Autre longueur</option></select></label>
+        <label id="autre" hidden>Longueur<span class="unite"><input type="number" id="longueur" min="0.02" max="200" step="0.01" value="1" inputmode="decimal"> m</span></label>
+      </div>
+      <button type="submit" class="principal" disabled></button><button type="button" class="secondaire" id="revenir">Revenir</button></form>
+  </section>
+
+  <section id="analyse" hidden aria-live="polite"><canvas id="direct"></canvas><div><h1 id="etape">Je prépare la vidéo</h1><progress max="1" value="0"></progress></div></section>
+
+  <section id="resultat" hidden>
+    <div class="film large"><canvas id="film" role="img" aria-label="La vidéo avec la vitesse affichée"></canvas><div class="lecture"><button type="button" id="jouer">Pause</button><input type="range" id="temps" min="0" max="1" step="0.001" aria-label="Position"></div></div>
+    <div class="bilan"><h1><span id="grand"></span> <small>km/h</small></h1><p id="legende"></p><dl id="mesures"></dl>
+      <svg id="courbe" viewBox="0 0 600 190" role="img" aria-label="Vitesse au fil du temps"></svg><p id="mise-en-garde" class="aide"></p>
+      <button type="button" class="principal" id="enregistrer">Enregistrer la vidéo</button><button type="button" class="secondaire" id="refaire">Refaire les repères</button><button type="button" class="secondaire" data-retour>Mesurer autre chose</button></div>
+  </section>
+  <p id="erreur" role="alert" hidden></p>
+</main>
+<script type="module" src="/src/radar.js"></script>
+</body>
+</html>

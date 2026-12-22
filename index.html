@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4a33"><title>Replay</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header><a href="./" class="marque">Replay</a><nav><a href="./" aria-current="page">Tir au foot</a><a href="./radar.html">Radar</a><a href="./lucarne.html">Lucarne</a></nav></header>
+<main>
+  <section id="accueil">
+    <svg class="surface" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="none" stroke="#f5f8f0" stroke-width="5" opacity=".8"><path d="M-300 70H1500"/><path d="M210 70 60 560H1140L990 70"/><path d="M430 560Q600 650 770 560"/></g></svg>
+    <div class="texte"><h1>Ton tir, comme à la télé</h1><p>Dépose une vidéo. Tu récupères la vitesse du ballon, tes angles et un ralenti prêt à partager.</p></div>
+    <label class="point" id="depot"><input type="file" id="fichier" accept="video/*,.mov,.mkv"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#f5f8f0"/><g fill="#082a1e"><path d="m50 31 18 13-7 21H39l-7-21z"/><path d="m50 3 14 8-14 10-14-10zM96 40l-3 17-13-8 3-14zM4 40l3 17 13-8-3-14zM78 88l-16 7-2-16 13-6zM22 88l16 7 2-16-13-6z"/></g></svg><span>Choisir la vidéo</span></label>
+    <ul class="conseils"><li><b>Filme de côté</b> Face à la jambe qui frappe.</li><li><b>Pose le téléphone</b> Il ne doit pas bouger.</li><li><b>Cadre large</b> Le corps entier, et 2 à 3 m devant le ballon.</li><li><b>Va vite</b> Ralenti ou 60 images par seconde si possible.</li></ul>
+    <p class="prive">La vidéo reste sur ton appareil : rien n'est envoyé.</p>
+    <section id="carnet" hidden><h2>Tes tirs</h2><ul></ul></section>
+  </section>
+
+  <section id="reglage" hidden>
+    <div class="ecran"><video id="lecteur" playsinline muted loop></video></div>
+    <form><h1>Garde juste le tir</h1>
+      <p>Une seconde avant la frappe, une seconde après.</p>
+      <div class="champ"><label for="debut">Début</label><input type="range" id="debut" min="0" step="0.01"><output for="debut"></output></div>
+      <div class="champ"><label for="fin">Fin</label><input type="range" id="fin" min="0" step="0.01"><output for="fin"></output></div>
+      <div class="deux"><label>Ta taille<span class="unite"><input type="number" id="taille" min="80" max="220" value="178" inputmode="numeric"> cm</span></label>
+      <label>Vitesse de la vidéo<select id="ralenti"><option value="1">Normale</option><option value="2">Ralentie 2 fois</option><option value="4">Ralentie 4 fois</option><option value="8">Ralentie 8 fois</option></select></label></div>
+      <p class="aide">La taille sert à calculer les vitesses. Si ta vidéo a été enregistrée au ralenti, indique-le : sinon les vitesses seront trop basses.</p>
+      <button type="submit" class="principal">Analyser le tir</button><button type="button" class="secondaire" data-retour>Changer de vidéo</button></form>
+  </section>
+
+  <section id="analyse" hidden aria-live="polite"><canvas id="direct"></canvas><div><h1 id="etape">Je prépare la vidéo</h1><progress max="1" value="0"></progress></div></section>
+
+  <section id="resultat" hidden>
+    <div class="film"><canvas id="film" width="1080" height="1920" role="img" aria-label="Ralenti de ton tir avec les mesures"></canvas>
+      <div class="lecture"><button type="button" id="jouer">Pause</button><input type="range" id="temps" min="0" max="1" step="0.001" aria-label="Position dans le film"></div></div>
+    <div class="bilan"><h1><span id="grand"></span> <small>km/h</small></h1><p id="legende"></p>
+      <dl id="mesures"></dl><div id="cartons"></div>
+      <button type="button" class="principal" id="enregistrer">Enregistrer la vidéo</button>
+      <label class="comparer" hidden>Comparer avec<select id="fantome"><option value="">Aucun autre tir</option></select></label>
+      <details><summary>Corriger l'analyse</summary>
+        <p>Règle l'image de la frappe, puis touche le ballon s'il est mal suivi.</p>
+        <canvas id="retouche"></canvas>
+        <div class="lecture"><button type="button" data-pas="-1" aria-label="Image précédente">−</button><input type="range" id="image" min="0" step="1" aria-label="Image"><button type="button" data-pas="1" aria-label="Image suivante">+</button></div>
+        <div class="actions"><button type="button" id="ici" class="secondaire">La frappe est ici</button><button type="button" id="autre-pied" class="secondaire">C'est l'autre pied</button></div>
+        <p id="etat-retouche" role="status"></p></details>
+      <button type="button" class="secondaire" data-retour>Analyser un autre tir</button></div>
+  </section>
+  <p id="erreur" role="alert" hidden></p>
+</main>
+<script type="module" src="/src/foot.js"></script>
+</body>
+</html>
