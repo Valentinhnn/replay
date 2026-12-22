@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4a33"><meta name="mobile-web-app-capable" content="yes"><title>Vise la lucarne, en direct</title>
+  <script type="module" crossorigin src="./assets/direct-Ce0gN0ov.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/style-DMJhuE61.js">
+  <link rel="modulepreload" crossorigin href="./assets/partie-rqqDpPut.js">
+  <link rel="stylesheet" crossorigin href="./assets/style-CdfnqSr6.css">
+</head>
+<body class="lucarne direct">
+<header><a href="./" class="marque">Replay</a><nav><a href="./lucarne.html">Sur une vidéo</a><a href="./direct.html" aria-current="page">En direct</a></nav></header>
+<main>
+  <section id="partie">
+    <form><h1>Vise la lucarne, en direct</h1>
+      <fieldset class="mode"><legend>Qui joue ?</legend><label><input type="radio" name="mode" id="mode-solo" checked><span>Solo</span></label><label><input type="radio" name="mode" id="mode-duel"><span>1v1</span></label></fieldset>
+      <div class="deux" id="noms" hidden><label>Premier tireur<input type="text" id="nom1" placeholder="Joueur 1" maxlength="16" autocomplete="off"></label><label>Second tireur<input type="text" id="nom2" placeholder="Joueur 2" maxlength="16" autocomplete="off"></label></div>
+      <div id="bloc-frappes" class="large"><label for="frappes" id="par-personne"></label><div class="compteur"><button type="button" data-frappes="-1" aria-label="Une frappe de moins">−</button><input type="number" id="frappes" min="1" max="30" value="3" inputmode="numeric"><button type="button" data-frappes="1" aria-label="Une frappe de plus">+</button></div></div>
+      <fieldset class="mode cases large" id="cases"><legend>Cases dans le but</legend></fieldset>
+      <label class="large">Taille du but<select id="but"><option value="7.32x2.44">Foot à 11 (7,32 m)</option><option value="6x2.1">Foot à 8 (6 m)</option><option value="3x2">Futsal (3 m)</option><option value="2.4x1.6">Petit but (2,40 m)</option></select></label>
+      <button type="submit" class="principal">Ouvrir la caméra</button><p class="prive">Rien n'est filmé ni envoyé : l'image est analysée sur ton téléphone puis oubliée.</p></form>
+    <ul class="conseils"><li><b>Pose le téléphone</b> 5 m derrière le ballon, un peu sur le côté, à l'horizontale. Il ne doit plus bouger.</li><li><b>Pose le ballon</b> Attends le bip : une seconde sans bouger, toujours au même endroit.</li><li><b>Monte le son</b> Les points et le tour de chacun sont annoncés à voix haute.</li></ul>
+  </section>
+
+  <section id="camera" hidden>
+    <div class="plein"><div class="scene"><video id="video" playsinline muted autoplay></video><canvas id="dessus" role="img" aria-label="Zones de points sur l'image de la caméra"></canvas></div></div>
+    <div id="cadrage" class="bandeau"><p>Cadre le but entier et le ballon posé, puis lâche le téléphone.</p><button type="button" class="principal" id="figer">C'est cadré</button><button type="button" class="secondaire" data-quitter>Revenir</button></div>
+    <div id="jeu" hidden>
+      <p id="etat" role="status"></p><p id="tour"></p><p id="message" role="status" hidden></p>
+      <div class="bandeau"><button type="button" class="secondaire" id="corriger" disabled aria-label="Corriger le dernier tir">Corriger</button><button type="button" class="secondaire" id="annuler" disabled aria-label="Annuler le dernier tir">Annuler</button><button type="button" class="secondaire" id="recadrer">Repères</button><button type="button" class="secondaire" id="terminer">Terminer</button></div>
+    </div>
+  </section>
+
+  <section id="reperes" hidden>
+    <div class="cadre"><canvas id="image"></canvas></div>
+    <form><h1 id="consigne"></h1><p id="aide"></p><button type="submit" class="principal" disabled>Commencer</button><button type="button" class="secondaire" id="effacer">Effacer le dernier point</button><button type="button" class="secondaire" id="revenir">Recadrer</button></form>
+  </section>
+
+  <section id="bilan" hidden>
+    <div class="bilan"><h1 id="titre"></h1><ol id="classement"></ol><button type="button" class="principal" id="manche"></button><button type="button" class="secondaire" id="rejouer">Recommencer à zéro</button><button type="button" class="secondaire" data-quitter>Changer les règles</button></div>
+    <div><svg id="schema" role="img" aria-label="Le but, avec l'endroit de chaque tir"></svg><p id="aide-schema" class="aide"></p><ul id="tirs"></ul></div>
+  </section>
+  <p id="erreur" role="alert" hidden></p>
+</main>
+</body>
+</html>
