@@ -28,7 +28,7 @@ const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), mediane = (l) => { const 
 export function preparer({ l, h, coins, ballon, largeurBut = 7.32 }) {
   const lb = (d2(coins[0], coins[1]) + d2(coins[3], coins[2])) / 2, e = Math.min(1, LARGEUR / lb), m = lb * .4;
   const x0 = Math.max(0, Math.floor(Math.min(coins[0].x, coins[3].x, ballon.x) - m)), x1 = Math.min(l, Math.ceil(Math.max(coins[1].x, coins[2].x, ballon.x) + m));
-  const y0 = Math.max(0, Math.floor(Math.min(coins[0].y, coins[1].y) - m * 1.1)), y1 = Math.min(h, Math.ceil(Math.max(coins[2].y, coins[3].y, ballon.y) + m * .3));
+  const y0 = Math.max(0, Math.floor(Math.min(coins[0].y, coins[1].y) - m * 1.1)), y1 = Math.min(h, Math.ceil(Math.max(coins[2].y, coins[3].y, ballon.y) + m * .5));
   const L = Math.round((x1 - x0) * e), H = Math.round((y1 - y0) * e), z = (p) => ({ x: (p.x - x0) * e, y: (p.y - y0) * e });
   const c = coins.map(z), g = { x0, y0, l: x1 - x0, h: y1 - y0, e, L, H, coins: c, ballon: z(ballon), rb: lb * e * RAYON / largeurBut, versBut: homographie(c, CARRE), depuisBut: homographie(CARRE, c) };
   g.lb = lb * e; g.versVideo = (p) => ({ x: p.x / e + x0, y: p.y / e + y0 }); return g;
@@ -51,20 +51,20 @@ export class Reperage {
     const { g } = this, { L, H } = g, col = [[], [], []], q = Math.max(2, Math.round(g.rb * .6));
     for (let y = -q; y <= q; y++) for (let x = -q; x <= q; x++) { const X = Math.round(g.ballon.x) + x, Y = Math.round(g.ballon.y) + y; if (X < 0 || Y < 0 || X >= L || Y >= H) continue; const j = 4 * (Y * L + X); for (let c = 0; c < 3; c++) col[c].push(p[j + c]); }
     const m = col.map(mediane), max = Math.max(...m), min = Math.min(...m); this.teinte = max > 70 && (max - min) / max > .45 ? m : null;
-    const f = this.clarte(p), k = this.contour(p, g.ballon.x, g.ballon.y); if (k.s < 12) return null; g.ballon = { x: k.x, y: k.y };
+    const f = this.clarte(p), k = [1, 1.8].map((q) => this.contour(p, g.ballon.x, g.ballon.y, q)).find((q) => q.s >= 12); if (!k) return null; // 1.8 : but lointain, donc ballon tres gros a cote g.ballon = { x: k.x, y: k.y };
     this.integrer(f); let force = 0; for (let r = k.r * .6; r < k.r * 1.3; r *= 1.12) for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) force = Math.max(force, this.noter(Math.round(k.x) + x, Math.round(k.y) + y, r));
     this.r0 = k.r; this.force = Math.max(25, force); this.echelles = []; for (let r = g.rb * .9; r < Math.max(k.r * 1.3, g.rb * 1.5); r *= 1.25) this.echelles.push(r);
     return { x: k.x, y: k.y, r: k.r, s: this.force };
   }
   // Contour du ballon : dedans, une autre couleur que le sol ; dehors, le sol. Vote sur tout le tour, malgre le pied ou une ligne
-  contour(p, x0, y0) {
+  contour(p, x0, y0, loin = 1) {
     const { L, H } = this.g, rb = this.g.rb, sol = [[], [], []];
-    for (let a = 0; a < 6.28; a += .1) for (const k of [3.2, 3.8, 4.4]) { const X = Math.round(x0 + k * rb * Math.cos(a)), Y = Math.round(y0 + k * rb * Math.sin(a)); if (X >= 0 && Y >= 0 && X < L && Y < H) for (let c = 0; c < 3; c++) sol[c].push(p[4 * (Y * L + X) + c]); }
+    for (let a = 0; a < 6.28; a += .1) for (const k of [3.2, 3.8, 4.4]) { const X = Math.round(x0 + k * loin * rb * Math.cos(a)), Y = Math.round(y0 + k * loin * rb * Math.sin(a)); if (X >= 0 && Y >= 0 && X < L && Y < H) for (let c = 0; c < 3; c++) sol[c].push(p[4 * (Y * L + X) + c]); }
     const B = sol.map(mediane), angles = Array.from({ length: 40 }, (_, i) => [Math.cos(i * Math.PI / 20), Math.sin(i * Math.PI / 20)]);
-    const R = Math.ceil(rb * 7), W = 2 * R + 1, D = new Float32Array(W * W).fill(-1); // distance a la couleur du sol
+    const R = Math.ceil(rb * 7 * loin), W = 2 * R + 1, D = new Float32Array(W * W).fill(-1); // distance a la couleur du sol
     for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const X = Math.round(x0) + x - R, Y = Math.round(y0) + y - R; if (X < 0 || Y < 0 || X >= L || Y >= H) continue; const j = 4 * (Y * L + X); D[y * W + x] = Math.min(110, Math.hypot(p[j] - B[0], p[j + 1] - B[1], p[j + 2] - B[2])); }
     const lire = (x, y) => D[Math.round(y) * W + Math.round(x)] ?? -1; let m = { s: -1 };
-    for (let r = rb * .95; r < rb * 4.5; r += Math.max(.4, r * .035)) { const q = Math.round(r * .7), pas = Math.max(1, Math.round(r / 14)); for (let dy = -q; dy <= q; dy += pas) for (let dx = -q; dx <= q; dx += pas) {
+    for (let r = rb * .95; r < rb * 4.5 * loin; r += Math.max(.4, r * .035)) { const q = Math.round(r * .7), pas = Math.max(1, Math.round(r / 14)); for (let dy = -q; dy <= q; dy += pas) for (let dx = -q; dx <= q; dx += pas) {
       if (dx * dx + dy * dy > q * q) continue; let s = 0, n = 0; const x = R + dx, y = R + dy;
       for (const [c, d] of angles) { const a = lire(x + c * r * .9, y + d * r * .9), a2 = lire(x + c * r * .72, y + d * r * .72), a3 = lire(x + c * r * .5, y + d * r * .5), b = lire(x + c * (r * 1.06 + .6), y + d * (r * 1.06 + .6)), b2 = lire(x + c * r * 1.22, y + d * r * 1.22); if (a < 0 || b < 0 || b2 < 0) continue; s += Math.max(-30, Math.min(70, (a * 2 + a2 + a3) / 4 - (2 * b + b2) / 3)); n++; }
       if (n > 26 && s / n > m.s) m = { s: s / n, x: Math.round(x0) + dx, y: Math.round(y0) + dy, r }; } }
@@ -143,11 +143,11 @@ export class Reperage {
 
 /* Vol du ballon : il s'eloigne a vitesse constante et retombe. En image :
    x = (a0 + a1 t) / (1 + c t)   y = (b0 + b1 t + b2 t2) / (1 + c t)   rayon = r0 / (1 + c t) */
-export function ajuster(pts, t0, r0, ralenti = 1) {
+export function ajuster(pts, t0, r0, ralenti = 1, cadence = null) { // cadence : c impose, quand on sait ou le ballon finit
   const N = 6, A = Array.from({ length: N }, () => new Array(N).fill(0)), B = new Array(N).fill(0), ligne = (l, v, p) => { for (let i = 0; i < N; i++) { B[i] += p * l[i] * v; for (let j = 0; j < N; j++) A[i][j] += p * l[i] * l[j]; } };
   const chute = .5 * 9.81 * r0 / RAYON / ralenti ** 2;
   for (const q of pts) { const t = q.t - t0, p = 1 / (1 + (q.w ?? 0)); ligne([1, t, 0, 0, 0, -t * q.x], q.x, p); ligne([0, 0, 1, t, t * t, -t * q.y], q.y, p); }
-  ligne([0, 0, 0, 0, 1, 0], chute, 4 / (.5 * chute) ** 2); ligne([0, 0, 0, 0, 0, 1], 1.2, 40); const s = resoudre(A, B); if (!s) return null; const [a0, a1, b0, b1, b2, c] = s;
+  ligne([0, 0, 0, 0, 1, 0], chute, 4 / (.5 * chute) ** 2); ligne([0, 0, 0, 0, 0, 1], cadence ?? 1.2, cadence ? 1e8 : 40); const s = resoudre(A, B); if (!s) return null; const [a0, a1, b0, b1, b2, c] = s;
   return { c, t0, en: (T) => { const t = T - t0, w = 1 + c * t; return { x: (a0 + a1 * t) / w, y: (b0 + b1 * t + b2 * t * t) / w, r: r0 / w }; } };
 }
 
@@ -206,21 +206,40 @@ function conclure(tr, g, r0, ralenti, clair) {
   // Un choc casse la vitesse. Sinon le ballon vole encore : on va jusqu'au bout de la piste
   const pas = (i) => ({ x: (tr[i].x - tr[i - 1].x) / (tr[i].i - tr[i - 1].i), y: (tr[i].y - tr[i - 1].y) / (tr[i].i - tr[i - 1].i) }), suite = []; let m = n;
   while (m < tr.length) { const u = pas(m - 1), v = pas(m), a = Math.hypot(u.x, u.y), b = Math.hypot(v.x, v.y); if (a < .35 * g.rb || b < .45 * a || b > 1.8 * a || (u.x * v.x + u.y * v.y) < .8 * a * b) break; suite.push(tr[m++]); }
+  const rt = retombee(tr, g, r0, ralenti, f, m);
+  if (rt) { const B = tr.slice(0, rt.n), z = rt.f.en(rt.T), b = g.versBut(z.x, z.y); return { T: rt.T, t0, choc: true, filet: true, x: b.x, y: b.y, f: rt.f, tr, base: B, suite: [], retrait, erreur: rms, note: base.length - 4 * rms / tol + 1 - 30 * saccade(base) + 14 * Math.min(1.3, mediane(base.map((q) => q.s)) / clair) }; }
   const fin = suite.at(-1) ?? der, choc = tr.length - m >= 2, b = g.versBut(fin.x, fin.y);
   return { T: fin.t, t0, choc, x: b.x, y: b.y, f, tr, base, suite, retrait, erreur: rms, note: base.length - 4 * rms / tol + (choc ? 1 : 0) - 30 * saccade(base) + 14 * Math.min(1.3, mediane(base.map((q) => q.s)) / clair) };
+}
+
+// Dans le filet, le ballon retombe sur place : sans cela, sa chute passerait pour la fin du vol et une lucarne pour un tir au sol.
+// On cherche l'instant ou l'on passe du vol a la chute ; a cet instant le ballon est au fond du but, donc sa taille est connue
+function retombee(tr, g, r0, ralenti, f0, n0) {
+  const t0 = tr[0].t, G = .85 * 9.81 * g.rb / RAYON / ralenti ** 2, max = (1.2 * g.rb) ** 2, cout = (l, h) => l.reduce((s, q) => s + Math.min(max, d2(h(q.t), q) ** 2), 0); let m = null; if (r0 < 1.25 * g.rb) return null;
+  for (let n = 6; n <= tr.length - 5; n++) {
+    const T = (tr[n - 1].t + tr[n].t) / 2 - t0; if (T < .15) continue; const f = ajuster(tr.slice(0, n), t0, r0, ralenti, (1.06 * r0 / g.rb - 1) / T); if (!f) continue;
+    const l = tr.slice(n), tc = tr[n].t, A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], B = [0, 0, 0], X = [[0, 0], [0, 0]], C = [0, 0];
+    for (const q of l) { const t = q.t - tc, v = [1, t, t * t / 2]; for (let i = 0; i < 3; i++) { B[i] += v[i] * q.y; for (let j = 0; j < 3; j++) A[i][j] += v[i] * v[j]; } for (let i = 0; i < 2; i++) { C[i] += v[i] * q.x; for (let j = 0; j < 2; j++) X[i][j] += v[i] * v[j]; } }
+    const p = 4 / (.25 * G) ** 2; A[2][2] += p; B[2] += p * G; const y = resoudre(A, B), x = resoudre(X, C); if (!y || !x) continue; const h = (t) => ({ x: x[0] + x[1] * (t - tc), y: y[0] + y[1] * (t - tc) + y[2] * (t - tc) ** 2 / 2 });
+    const c = cout(tr.slice(0, n), f.en) + cout(l, h); if (!m || c < m.c) m = { c, n, f, chute: l.at(-1).y - l[0].y, moyen: cout(l, h) / l.length, derive: Math.abs(x[1]), vol: d2(tr[n - 1], tr[n - 3]) / (tr[n - 1].t - tr[n - 3].t) };
+  }
+  if (!m || m.n > n0 - 2 || m.chute < 1.5 * g.rb || m.moyen > (.5 * g.rb) ** 2 || m.derive > 12 * g.rb || m.c > .6 * cout(tr, f0.en)) return null;
+  const T = Math.min(tr[m.n - 1].t, t0 + (r0 / g.rb - 1) / m.f.c); return { n: m.n, f: m.f, T };
 }
 
 // Suivi coupe en plein vol (ballon peu visible) : on le recherche la ou le modele le prevoit
 function prolonger(images, g, q, r0, ralenti) {
   const clair = mediane(q.base.map((z) => z.s)); let der = q.base.at(-1), manque = 0, base = [...q.base], f = q.f;
   for (let i = der.i + 1; i < images.length && manque < 6; i++) {
-    const m0 = f.en(images[i].t); let m = null, d = (1.1 + .25 * manque) * g.rb;
+    const m0 = f.en(images[i].t), u = Math.max(g.rb, .7 * m0.r); let m = null, d = (1.1 + .25 * manque) * u; // u : loin du but, le ballon est plus gros et les ecarts aussi
     for (const c of images[i].c) if (c.m > 7 && c.s > .3 * clair && d2(c, m0) < d) { d = d2(c, m0); m = c; } if (!m) { manque++; continue; }
-    const essai = [...base, { ...m, i, t: images[i].t, tv: images[i].tv }], n = ajuster(essai, q.t0, r0, ralenti); if (!n || Math.max(...essai.slice(-4).map((z) => d2(n.en(z.t), z))) > .6 * g.rb) { manque++; continue; }
+    const essai = [...base, { ...m, i, t: images[i].t, tv: images[i].tv }], n = ajuster(essai, q.t0, r0, ralenti); if (!n || Math.max(...essai.slice(-4).map((z) => d2(n.en(z.t), z))) > .6 * u) { manque++; continue; }
     base = essai; f = n; manque = 0;
   }
   if (base.length > q.base.length) { der = base.at(-1); const b = g.versBut(der.x, der.y); Object.assign(q, { base, f, T: der.t, x: b.x, y: b.y }); }
   const k = images[der.i + 1]?.t; q.perdu = k !== undefined && d2(f.en(k), der) > 1.2 * g.rb;
+  // Perdu bien avant le but : on prolonge le vol jusqu'a lui, et le tir reste signale comme incertain
+  const loin = f.en(der.t).r / g.rb, T = q.t0 + (r0 / g.rb - 1) / f.c; if (q.perdu && loin > 1.5 && f.c > .5 && T > der.t && T - q.t0 < 1.6) { const z = f.en(T), b = g.versBut(z.x, z.y); if (b.y > -.1) Object.assign(q, { T, x: b.x, y: Math.max(.03, b.y), prolonge: true }); }
 }
 
 // Pres de la barre, la suite tranche : le ballon reste au-dessus, ou rebondit aussitot
@@ -239,14 +258,15 @@ export function trouverTirs(images, g, { r0, force, ralenti = 1, journal, pose }
     if (p.i < 0 || p.i > images.length - 6) continue;
     if (images[p.i].t < libre) continue;
     const rp = Math.max(g.rb * 1.02, g.rb + (r0 - g.rb) * (p.y - sol) / Math.max(1, g.ballon.y - sol)); // plus le ballon est pose pres, plus il est gros
-    let q = null, motif = 'pas de trajectoire'; for (const tr of relier(images, g, p, rp, force)) { const z = conclure(tr, g, rp, ralenti, p.s / p.n); if (z.rejet) { motif = z.rejet; continue; } const recul = Math.min(...[0, 1, 2, 3].map((k) => d2(z.f.en(images[Math.min(images.length - 1, p.i + k)].t), p))) / rp; if (recul > 2.3) motif = `ne part pas du ballon (${recul.toFixed(1)})`; else if (!q || z.note > q.note) { q = z; z.recul = recul; } }
+    let q = null, motif = 'pas de trajectoire'; for (const tr of relier(images, g, p, rp, force)) { let z; for (let k = 0; k < 4 && tr.length - k > 7; k++) { z = conclure(k ? tr.slice(k) : tr, g, rp, ralenti, p.s / p.n); if (!z.rejet) break; } if (!z) z = conclure(tr, g, rp, ralenti, p.s / p.n); // la jambe se melange parfois au ballon sur les premieres images
+      if (z.rejet) { motif = z.rejet; continue; } const recul = Math.min(...[0, 1, 2, 3].map((k) => d2(z.f.en(images[Math.min(images.length - 1, p.i + k)].t), p))) / rp; if (recul > 2.3) motif = `ne part pas du ballon (${recul.toFixed(1)})`; else if (!q || z.note > q.note) { q = z; z.recul = recul; } }
     if (!q) { journal?.(p, motif); continue; }
     if (!q.choc && !q.suite.length) prolonger(images, g, q, rp, ralenti);
     const plus = [...q.suite]; let doute = q.y > .84 && q.y < 1.12;
-    if (doute && !q.choc) { const a = suivreApres(images, g, q); if (a.dessus) { plus.push(...a.l); const z = a.l.at(-1); q.T = z.t; q.x = z.bx; q.y = Math.max(1.02, a.y); } else if (a.barre) { q.choc = true; const z = a.l.at(-1); if (z) { plus.push(...a.l); q.T = z.t; q.x = z.bx; q.y = z.by; } } }
+    if (doute && !q.choc && !q.prolonge) { const a = suivreApres(images, g, q); if (a.dessus) { plus.push(...a.l); const z = a.l.at(-1); q.T = z.t; q.x = z.bx; q.y = Math.max(1.02, a.y); } else if (a.barre) { q.choc = true; const z = a.l.at(-1); if (z) { plus.push(...a.l); q.T = z.t; q.x = z.bx; q.y = z.by; } } }
     doute = (doute || [...q.base, ...plus].some((z) => g.versBut(z.x, z.y).y > .93)) && q.y < 1.12; libre = q.T + .3; const temps = (T) => { const k = images.findIndex((z) => z.t >= T - 1e-6); return k < 0 ? images.at(-1).tv + T - images.at(-1).t : images[k].tv; };
     const dec = images[p.i].d ?? { x: 0, y: 0 }, im = (z) => g.versVideo({ x: z.x + dec.x, y: z.y + dec.y }), suite = [];
-    for (let k = 0; k <= 24; k++) { const Tf = q.base.at(-1).t, T = q.t0 + (Tf - q.t0) * k / 24; suite.push({ t: temps(q.t0) + (temps(Tf) - temps(q.t0)) * k / 24, ...im(q.f.en(T)), r: q.f.en(T).r / g.e }); }
+    for (let k = 0; k <= 24; k++) { const Tf = q.prolonge ? q.T : q.base.at(-1).t, T = q.t0 + (Tf - q.t0) * k / 24; suite.push({ t: temps(q.t0) + (temps(Tf) - temps(q.t0)) * k / 24, ...im(q.f.en(T)), r: q.f.en(T).r / g.e }); }
     for (const z of plus) suite.push({ t: temps(z.t), ...im(z), r: g.rb / g.e });
     tirs.push({ depart: temps(q.t0), arrivee: temps(q.T), x: q.x, y: q.y, touche: q.choc, doute, perdu: !q.choc && !!q.perdu, trace: suite, detail: q });
   }

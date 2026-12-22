@@ -30,6 +30,7 @@ Sur le PC : double-clic sur `Replay.cmd`. Modifier : `npm run dev`, puis `npm ru
 - Lucarne, 8 clips Pexels (2 terrains) et 2 series montees : 39 tirs trouves sur 39, aucun faux, reperes decales de 6 px. Reglages faits sur ces memes clips. Gauche-droite stable a 2 % pres ; hauteur a 5-10 % pres. A la barre, le verdict (dessous, barre, dessus) change selon les reperes : ces tirs sont marques « a verifier ». Aucun clip n'entre en lucarne.
 
 - Direct, memes clips joues en temps reel : 39 tirs sur 39 (3 jeux de reperes), aucun faux. Resultat 0,5 a 1,1 s apres l'arrivee du ballon sur plan fixe, puis la trajectoire est rejouee. Appareil 4 fois plus lent : 0,6 a 1,7 s. Tenu a la main : 2 a 6 s. Jamais essaye sur un vrai telephone.
+- Tirs simules dans tout le but (`essais/lucarne/essai-visee.mjs <scene> <hauteur>`, vol physique) : 70 reconnus sur 75 entre 9 et 16 m, ecart median 1 a 3 % en largeur et 1 a 8 % en hauteur ; 12 sur 15 a 20 m, moins precis.
 
 Video d'essai : « Boykickingball-slowmotion-tokyo-20160423 », Wikimedia Commons, CC BY 4.0.
 
