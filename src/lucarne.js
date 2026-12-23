@@ -13,7 +13,7 @@ let video, sink, url, but = [7.32, 2.44], partie, joueurs = [], tirs = [], chois
 const montrer = (id) => { for (const s of ['accueil', 'reglage', 'reperes', 'analyse', 'resultat']) $(s).hidden = s !== id; if (id !== 'resultat') { $('video').pause(); speechSynthesis?.cancel(); } scrollTo(0, 0); };
 function erreur(e) { console.error(e); $('erreur').textContent = e.message ?? String(e); $('erreur').hidden = false; setTimeout(() => { $('erreur').hidden = true; }, 12000); }
 
-const lireCases = choisirCases(), lirePartie = reglerPartie({ soloSansNombre: true });
+const lireCases = choisirCases(), lirePartie = reglerPartie();
 const choisir = preparerPassage({ erreur, max: 180, pret: (v) => { video = v; sink = new CanvasSink(v.piste, { poolSize: 2 }); rep.points.length = 0; rep.image = null; URL.revokeObjectURL(url); $('video').src = url = URL.createObjectURL(v.fichier); document.body.style.setProperty('--r', v.l / v.h); $('position').value = 0; montrer('reglage'); } });
 document.querySelectorAll('[data-retour]').forEach((b) => b.addEventListener('click', () => { $('lecteur').pause(); enCours++; montrer('accueil'); }));
 $('reglage').querySelector('form').addEventListener('submit', (e) => {

@@ -65,7 +65,7 @@ function reprise(debut) { const q = aQui(); dire(`${debut} ${q ? 'On reprend. ' 
 function mettreEnPause() { pause = maintenant(); rappel = 1; perdu = null; viser = false; $('message').hidden = true; $('pause').hidden = false; $('jeu').hidden = true; speechSynthesis?.cancel(); dire('Stop ! Le téléphone a bougé. La partie est en pause, les points sont gardés. Il faut le remettre en place, puis toucher Recaler.'); }
 function majTour(annonce) {
   const t = partie.tour(tirs.length), n = `Frappe ${t.frappe} sur ${partie.frappes}`; $('tour').textContent = t.fini ? 'Partie finie' : partie.duel ? `${partie.noms[t.joueur]} : ${n.toLowerCase()}` : n; $('corriger').disabled = $('annuler').disabled = !tirs.length;
-  if (annonce && partie.duel && !t.fini && t.frappe === 1 && tirs.length) dire(`À toi, ${partie.noms[t.joueur]}`); return t;
+  if (annonce && partie.duel && !t.fini && t.debut && tirs.length) dire(`À toi, ${partie.noms[t.joueur]}`); return t;
 }
 const suivante = () => { if (!enJeu) return; if (vf.requestVideoFrameCallback) vf.requestVideoFrameCallback((_, m) => { envoyer(m.mediaTime); suivante(); }); else requestAnimationFrame(() => { envoyer(vf.currentTime); suivante(); }); };
 function envoyer(t) { if (!enJeu || (t - dernier < 1 / 36 && t >= dernier) || enVol > 12) return; dernier = tVideo = t; const pixels = lire(vf); enVol++; travail.postMessage({ t, pixels, n: serie }, [pixels.buffer]); }

@@ -27,7 +27,7 @@
       <label>Vitesse de la vidéo<select id="ralenti"><option value="1">Normale</option><option value="2">Ralentie 2 fois</option><option value="4">Ralentie 4 fois</option><option value="8">Ralentie 8 fois</option></select></label></div>
       <fieldset class="mode"><legend>Qui joue ?</legend><label><input type="radio" name="mode" id="mode-solo" checked><span>Solo</span></label><label><input type="radio" name="mode" id="mode-duel"><span>1v1</span></label></fieldset>
       <div class="deux" id="noms" hidden><label>Premier tireur<input type="text" id="nom1" placeholder="Joueur 1" maxlength="16" autocomplete="off"></label><label>Second tireur<input type="text" id="nom2" placeholder="Joueur 2" maxlength="16" autocomplete="off"></label></div>
-      <div id="bloc-frappes" class="large"><label for="frappes" id="par-personne"></label><div class="compteur"><button type="button" data-frappes="-1" aria-label="Une frappe de moins">−</button><input type="number" id="frappes" min="1" max="30" value="3" inputmode="numeric"><button type="button" data-frappes="1" aria-label="Une frappe de plus">+</button></div></div>
+      <div id="bloc-frappes" class="large"><label for="frappes">Frappes d'affilée par personne</label><div class="compteur"><button type="button" data-pour="frappes" data-pas="-1" aria-label="Une frappe de moins">−</button><input type="number" id="frappes" min="1" max="30" value="3" inputmode="numeric"><button type="button" data-pour="frappes" data-pas="1" aria-label="Une frappe de plus">+</button></div></div>
       <button type="submit" class="principal">Continuer</button><button type="button" class="secondaire" data-retour>Changer de vidéo</button></form>
   </section>
 

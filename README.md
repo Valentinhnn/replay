@@ -4,7 +4,7 @@ Trois outils dans le navigateur, sans compte ni envoi de video :
 
 - **Tir au foot** : squelette, trainee du pied et du ballon, vitesses, angles, video verticale 1080 x 1920.
 - **Radar** : vitesse d'un objet qui traverse l'image, a partir d'une longueur connue.
-- **Lucarne** : points selon l'endroit ou le ballon entre dans le but, sur une video filmee de derriere (`lucarne.html`) ou en direct avec la camera (`direct.html`). Solo ou 1v1, n frappes d'affilee par personne, 6, 8, 15 cases ou lucarnes seulement.
+- **Lucarne** : points selon l'endroit ou le ballon entre dans le but, sur une video filmee de derriere (`lucarne.html`) ou en direct avec la camera (`direct.html`). Solo ou 1v1, total de frappes par personne et nombre d'affilee au choix, 6, 8, 15 cases ou lucarnes seulement.
 
 En ligne : https://valentinhnn.github.io/replay/ (branche `gh-pages` : le contenu de `dist/`).
 
