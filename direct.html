@@ -2,11 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f4a33"><meta name="mobile-web-app-capable" content="yes"><title>Vise la lucarne, en direct</title>
-  <script type="module" crossorigin src="./assets/direct-DHnE8jQA.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/style-DMJhuE61.js">
+<meta name="theme-color" content="#0f4a33"><meta name="mobile-web-app-capable" content="yes"><title>Vise la lucarne, en direct</title>
+  <script type="module" crossorigin src="./assets/direct-CGi209Vn.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/style-Ctpr4tFY.js">
   <link rel="modulepreload" crossorigin href="./assets/partie-B3ZdU5ke.js">
-  <link rel="stylesheet" crossorigin href="./assets/style-CdfnqSr6.css">
+  <link rel="stylesheet" crossorigin href="./assets/style-CBslos72.css">
 </head>
 <body class="lucarne direct">
 <header><a href="./" class="marque">Replay</a><nav><a href="./lucarne.html">Sur une vidéo</a><a href="./direct.html" aria-current="page">En direct</a></nav></header>
@@ -19,12 +19,13 @@
       <fieldset class="mode cases large" id="cases"><legend>Cases dans le but</legend></fieldset>
       <label class="large">Taille du but<select id="but"><option value="7.32x2.44">Foot à 11 (7,32 m)</option><option value="6x2.1">Foot à 8 (6 m)</option><option value="3x2">Futsal (3 m)</option><option value="2.4x1.6">Petit but (2,40 m)</option></select></label>
       <button type="submit" class="principal">Ouvrir la caméra</button><p class="prive">Rien n'est filmé ni envoyé : l'image est analysée sur ton téléphone puis oubliée.</p></form>
-    <ul class="conseils"><li><b>Pose le téléphone</b> 5 m derrière le ballon, un peu sur le côté, à l'horizontale. Il ne doit plus bouger.</li><li><b>Pose le ballon</b> Entre 9 et 16 m du but. Attends le bip : une seconde sans bouger, toujours au même endroit.</li><li><b>Monte le son</b> Les points et le tour de chacun sont annoncés à voix haute.</li></ul>
+    <ul class="conseils"><li><b>Pose le téléphone</b> 5 m derrière le ballon, un peu sur le côté, à l'horizontale. S'il bouge, la partie se met en pause et tu le recales.</li><li><b>Pose le ballon</b> Entre 9 et 16 m du but. Attends le bip : une seconde sans bouger, toujours au même endroit.</li><li><b>Monte le son</b> Les points et le tour de chacun sont annoncés à voix haute.</li></ul>
   </section>
 
   <section id="camera" hidden>
     <div class="plein"><div class="scene"><video id="video" playsinline muted autoplay></video><canvas id="dessus" role="img" aria-label="Zones de points sur l'image de la caméra"></canvas></div></div>
     <div id="cadrage" class="bandeau"><p>Cadre le but entier et le ballon posé, puis lâche le téléphone.</p><button type="button" class="principal" id="figer">C'est cadré</button><button type="button" class="secondaire" data-quitter>Revenir</button></div>
+    <div id="pause" role="alert" hidden><h2>Le téléphone a bougé</h2><p>Points gardés. Remets le but entier et le ballon posé dans l'image.</p><div><button type="button" class="principal" id="recaler">Recaler</button><button type="button" class="secondaire" id="arreter-pause">Terminer la partie</button></div></div>
     <div id="jeu" hidden>
       <p id="etat" role="status"></p><p id="tour"></p><p id="message" role="status" hidden></p>
       <div class="bandeau"><button type="button" class="secondaire" id="corriger" disabled aria-label="Corriger le dernier tir">Corriger</button><button type="button" class="secondaire" id="annuler" disabled aria-label="Annuler le dernier tir">Annuler</button><button type="button" class="secondaire" id="recadrer">Repères</button><button type="button" class="secondaire" id="terminer">Terminer</button></div>
@@ -41,6 +42,6 @@
     <div><svg id="schema" role="img" aria-label="Le but, avec l'endroit de chaque tir"></svg><p id="aide-schema" class="aide"></p><ul id="tirs"></ul></div>
   </section>
   <p id="erreur" role="alert" hidden></p>
-</main>
+</main>
 </body>
 </html>
