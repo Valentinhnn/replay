@@ -19,7 +19,7 @@ Sur le PC : double-clic sur `Replay.cmd`. Modifier : `npm run dev`, puis `npm ru
 - Direct : `src/veille.js` (attend le ballon pose, voit la frappe, analyse 2 s d'images), `src/direct-travail.js` (le fait tourner a part), `src/direct.js` (camera, jeu, voix). Partage avec la video : `src/partie.js` (regles, choix des cases), `src/reperes.js` (coins et ballon), `src/scene.js` (dessins). `src/decor.js` : voit si le telephone a bouge (pause, reprise) et retrouve le but pour le recalage.
 - La camera exige une adresse en https sur telephone (localhost suffit sur le PC).
 - `essais/lucarne/` : `flou.mjs <clip> <graine>` analyse un clip avec des reperes decales, `essai-flou.mjs` compare aux tirs attendus.
-- `essais/cases.mjs` et `essais/partie.mjs` : cases et regles. `essais/lucarne/essai-direct.mjs <clip> <graine> [lenteur]` : joue un clip comme une camera. `bouge.sh <serie1|serie2>`, `essai-recaler.mjs <clip>`, `essai-reprise.mjs` : telephone qui bouge, but retrouve, reprise de la partie.
+- `essais/cases.mjs` et `essais/partie.mjs` : cases et regles. `essais/lucarne/essai-direct.mjs <clip> <graine> [lenteur]` : joue un clip comme une camera. `bouge.sh <serie1|serie2>`, `essai-recaler.mjs <clip>`, `essai-reprise.mjs` : telephone qui bouge, but retrouve, reprise de la partie. `essai-auto.mjs` : recalage automatique. `essais/fausse-camera.js` : essayer `direct.html` sans telephone.
 - `essais/` : videos et scripts de test, a copier dans `public/` pour s'en servir avec `npm run dev`.
 
 ## Precision verifiee
